@@ -1,0 +1,127 @@
+/* Nusantara Tycoon — warm island palette, big readable text, one HUD strip. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0e2a3a;
+  font-family: "Trebuchet MS", Verdana, sans-serif; color: #fff; }
+#app { position: relative; width: 100%; height: 100%; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#scene:active { cursor: grabbing; }
+#vignette { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.35) 100%); }
+.hidden { display: none !important; }
+button { font-family: inherit; cursor: pointer; }
+
+/* ---- the single HUD strip: money, time, goal, weather, stock ---- */
+#hud { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; z-index: 5; }
+#hud-strip { pointer-events: auto; display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; background: linear-gradient(180deg, rgba(20,40,60,.92), rgba(20,40,60,.78));
+  border-bottom: 3px solid #ffd23f; font-size: 14px; flex-wrap: nowrap; }
+.hud-cell { white-space: nowrap; }
+.hud-cell b { color: #ffd23f; }
+.money-cell { font-size: 18px; }
+.money-cell b { font-size: 19px; }
+.goal-bar { display: inline-block; width: 60px; height: 10px; background: rgba(255,255,255,.25);
+  border-radius: 5px; vertical-align: middle; margin: 0 4px; overflow: hidden; }
+#hud-goal-fill { display: block; height: 100%; width: 12%; background: #ffd23f; transition: width .4s; }
+.hud-buttons { margin-left: auto; display: flex; gap: 6px; }
+.hud-buttons button { background: #ffd23f; color: #1a2a3a; border: 0; border-radius: 6px;
+  padding: 6px 8px; font-weight: bold; font-size: 12px; }
+.hud-buttons button:hover { background: #ffe08a; }
+#hud-toast { position: absolute; top: 60px; right: 14px; display: flex; flex-direction: column; gap: 6px; }
+.toast { background: rgba(20,40,60,.92); border-left: 4px solid #ffd23f; padding: 8px 12px;
+  border-radius: 6px; font-size: 14px; opacity: 0; transform: translateX(12px); transition: all .3s;
+  max-width: 340px; }
+.toast.show { opacity: 1; transform: translateX(0); }
+.toast.good { border-left-color: #2ecc71; }
+.toast.bad { border-left-color: #e74c3c; }
+#hud-help { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+  background: rgba(20,40,60,.75); padding: 5px 12px; border-radius: 20px; font-size: 12.5px;
+  color: #cfe8ff; pointer-events: none; white-space: nowrap; z-index: 5; }
+
+/* ---- title screen ---- */
+#menu { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(10,30,50,.55), rgba(10,30,50,.78)); z-index: 10; }
+#menu-inner { text-align: center; max-width: 640px; padding: 30px; }
+#menu-kicker { letter-spacing: 3px; font-size: 13px; color: #ffd23f; font-weight: bold; }
+#menu-title { font-size: 74px; line-height: .95; letter-spacing: 2px; margin: 12px 0;
+  text-shadow: 0 4px 0 #b3541e, 0 8px 24px rgba(0,0,0,.6); }
+#menu-sub { font-size: 17px; line-height: 1.5; color: #eaf6ff; margin-bottom: 18px; }
+.menu-facts { display: flex; gap: 10px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
+.menu-facts div { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+  border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.menu-facts b { color: #ffd23f; font-size: 18px; }
+#start-btn { background: #ffd23f; color: #1a2a3a; border: 0; border-radius: 10px;
+  font-size: 22px; font-weight: bold; padding: 14px 34px; box-shadow: 0 4px 0 #b3541e; }
+#start-btn:hover { background: #ffe08a; }
+.ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.6);
+  border-radius: 10px; padding: 10px 18px; font-size: 15px; margin-left: 10px; }
+.ghost:hover { border-color: #fff; }
+#menu-hint { margin-top: 16px; font-size: 13px; color: #bcd8ee; }
+
+/* ---- modals ---- */
+.modal { position: relative; background: rgba(16,34,52,.97); border: 2px solid #ffd23f;
+  border-radius: 14px; padding: 22px 26px; max-width: 560px; width: calc(100% - 40px);
+  max-height: calc(100vh - 80px); overflow-y: auto; }
+.modal.wide { max-width: 640px; }
+.modal h2 { font-size: 24px; margin-bottom: 12px; color: #ffd23f; letter-spacing: 1px; }
+.modal p { font-size: 15px; line-height: 1.55; margin-bottom: 8px; }
+.modal button { background: #ffd23f; color: #1a2a3a; border: 0; border-radius: 8px;
+  padding: 10px 20px; font-weight: bold; font-size: 15px; margin-top: 12px; }
+.modal button:disabled { background: #5a6b7a; color: #cbd5de; cursor: not-allowed; }
+.modal button.ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.6); }
+#howto, #ledger, #profit-screen, #end-screen {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(8,22,36,.55); z-index: 12; }
+/* Build menu and building panel dock to the sides so the 3D plaza stays visible. */
+#build-menu, #building-panel {
+  position: absolute; top: 60px; bottom: 12px; display: block;
+  background: transparent; pointer-events: none; z-index: 12; }
+#build-menu { left: 14px; }
+#building-panel { right: 14px; }
+#build-menu .modal, #building-panel .modal {
+  pointer-events: auto; width: 460px; max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 84px); padding: 16px 18px; }
+#build-menu .modal h2, #building-panel .modal h2 { font-size: 21px; margin-bottom: 8px; }
+#build-menu .menu-label, #building-panel .menu-label { margin: 10px 0 5px; }
+#build-menu .modal button, #building-panel .modal button { padding: 8px 14px; }
+#building-panel .price-btn { font-size: 12px; padding: 6px 8px; }
+#building-panel .staff-row { padding: 6px 10px; margin-bottom: 4px; }
+.menu-label { font-size: 12px; letter-spacing: 2px; color: #9fc3e0; margin: 16px 0 6px; font-weight: bold; }
+.muted { color: #9fc3e0; font-size: 14px; }
+.card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* .modal button is more specific than .build-card, so the card rule must win here. */
+.modal .build-card { display: flex; flex-direction: column; text-align: left; gap: 2px;
+  background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); border-radius: 10px;
+  padding: 12px; color: #fff; margin-top: 0; }
+.modal .build-card:hover { border-color: #ffd23f; background: rgba(255,210,63,.14); }
+.build-card.poor { opacity: .55; }
+.build-name { font-size: 17px; font-weight: bold; }
+.build-cost { font-size: 19px; color: #ffd23f; font-weight: bold; }
+.build-stat { font-size: 13px; color: #cfe8ff; }
+.build-blurb { font-size: 13px; color: #9fc3e0; font-style: italic; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.price-btn { background: rgba(255,255,255,.1); color: #fff; border: 2px solid rgba(255,255,255,.3);
+  border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 0; }
+.price-btn.active { border-color: #ffd23f; background: rgba(255,210,63,.2); color: #ffd23f; }
+.action-btn { width: 100%; }
+.danger-btn { width: 100%; background: #c0392b !important; color: #fff !important; }
+#panel-stats div { font-size: 15px; line-height: 1.6; }
+#panel-stats b { color: #ffd23f; }
+.staff-row { display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,.07); border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 15px; }
+.mini-btn { padding: 4px 10px !important; font-size: 12px !important; margin-top: 0 !important;
+  background: #c0392b !important; color: #fff !important; }
+.ledger-line { display: flex; justify-content: space-between; gap: 12px;
+  font-size: 15px; padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.15); }
+.ledger-line b { color: #ffd23f; white-space: nowrap; }
+.ledger-line.big { font-size: 19px; padding: 10px 0; }
+.ledger-line .good { color: #2ecc71; }
+.ledger-line .bad { color: #e74c3c; }
+#profit-kicker, #end-kicker { letter-spacing: 2px; font-size: 13px; color: #9fc3e0; font-weight: bold; }
+#profit-title, #end-title { font-size: 34px; }
+#end-reason { font-size: 16px; margin: 8px 0 14px; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) {
+  #menu-title { font-size: 44px; }
+  .card-row { grid-template-columns: 1fr; }
+  #hud-strip { font-size: 13px; gap: 8px; }
+}
